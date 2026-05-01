@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Como Verificar Fake News — Guia Completo</title>
+<meta name="description" content="Guia completo com ferramentas, aplicativos e estratégias para verificar fake news e combater a desinformação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0a0f1e;
+    --ink2:      #1e2a45;
+    --blue:      #1a56db;
+    --blue-l:    #3b82f6;
+    --cyan:      #06b6d4;
+    --red:       #ef4444;
+    --green:     #10b981;
+    --orange:    #f59e0b;
+    --bg:        #f8faff;
+    --card:      #ffffff;
+    --border:    #e2e8f0;
+    --muted:     #64748b;
+    --radius:    14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0f1e 0%, #0f2444 50%, #0e1a38 100%);
+    min-height: 92vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 5rem 1.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(26,86,219,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 30%, rgba(6,182,212,.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(26,86,219,.25);
+    border: 1px solid rgba(59,130,246,.35);
+    color: #93c5fd;
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .12em;
+    padding: .45rem 1rem; border-radius: 100px;
+    margin-bottom: 2rem; text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: #fff;
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(90deg, #60a5fa, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: #94a3b8;
+    max-width: 560px;
+    margin: 0 auto 2.8rem;
+    font-weight: 300;
+  }
+
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: .7rem;
+    justify-content: center; margin-bottom: 3rem;
+  }
+
+  .pill {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.13);
+    color: #cbd5e1; font-size: .85rem;
+    padding: .4rem 1rem; border-radius: 100px;
+    backdrop-filter: blur(6px);
+    transition: background .2s, border-color .2s;
+  }
+  .pill:hover { background: rgba(255,255,255,.14); border-color: rgba(99,179,250,.4); }
+
+  .scroll-hint {
+    position: absolute; bottom: 1.8rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .4rem;
+    color: #475569; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  .scroll-hint svg { width: 20px; height: 20px; }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1020px; margin: 0 auto; padding: 0 1.5rem; }
+  .section { padding: 4.5rem 0; }
+  .section + .section { border-top: 1px solid var(--border); }
+
+  .sec-label {
+    font-family: 'Syne', sans-serif;
+    font-size: .7rem; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: .7rem;
+  }
+
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 800; line-height: 1.15;
+    color: var(--ink); margin-bottom: 1rem;
+  }
+
+  .sec-desc {
+    color: var(--muted); font-size: 1rem;
+    max-width: 600px; margin-bottom: 2.4rem;
+    font-weight: 300;
+  }
+
+  /* ── ALERT BOX ── */
+  .alert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .alert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    font-size: .9rem;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .alert-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.08); transform: translateY(-2px); }
+
+  /* ── SIFT ── */
+  .sift-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .sift-card {
+    background: var(--ink);
+    border-radius: var(--radius);
+    padding: 1.8rem 1.4rem;
+    position: relative; overflow: hidden;
+    color: #fff;
+    transition: transform .25s;
+  }
+  .sift-card:hover { transform: translateY(-4px); }
+  .sift-card::after {
+    content: attr(data-letter);
+    position: absolute; right: -10px; bottom: -20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 7rem; font-weight: 800;
+    opacity: .06; line-height: 1;
+    pointer-events: none;
+  }
+
+  .sift-card:nth-child(1) { background: linear-gradient(135deg, #1a56db, #1e40af); }
+  .sift-card:nth-child(2) { background: linear-gradient(135deg, #0e7490, #164e63); }
+  .sift-card:nth-child(3) { background: linear-gradient(135deg, #065f46, #064e3b); }
+  .sift-card:nth-child(4) { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+
+  .sift-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem; font-weight: 800;
+    line-height: 1; margin-bottom: .3rem;
+    color: rgba(255,255,255,.9);
+  }
+  .sift-word {
+    font-size: .7rem; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(255,255,255,.55);
+    margin-bottom: .9rem;
+  }
+  .sift-card p { font-size: .9rem; color: rgba(255,255,255,.8); line-height: 1.55; }
+
+  /* ── TOOLS TABLE ── */
+  .tools-list { display: flex; flex-direction: column; gap: .7rem; }
+
+  .tool-row {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: center; gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .9rem 1.2rem;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .tool-row:hover { box-shadow: 0 6px 20px rgba(0,0,0,.07); transform: translateX(3px); }
+
+  .tool-name { font-family: 'Syne', sans-serif; font-size: .95rem; font-weight: 700; color: var(--ink); }
+  .tool-desc { font-size: .88rem; color: var(--muted); }
+  .tool-link {
+    font-size: .8rem; font-weight: 600; color: var(--blue);
+    background: rgba(26,86,219,.08);
+    border: 1px solid rgba(26,86,219,.2);
+    padding: .3rem .75rem; border-radius: 100px;
+    text-decoration: none; white-space: nowrap;
+    transition: background .2s, color .2s;
+  }
+  .tool-link:hover { background: var(--blue); color: #fff; }
+
+  @media (max-width: 640px) {
+    .tool-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── APPS ── */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .app-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    transition: box-shadow .25s, transform .25s;
+  }
+  .app-card:hover { box-shadow: 0 12px 32px rgba(0,0,0,.1); transform: translateY(-3px); }
+
+  .app-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .app-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: .2rem; }
+  .app-platform { font-size: .75rem; color: var(--muted); margin-bottom: .7rem; font-style: italic; }
+  .app-card p { font-size: .88rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── FACT-CHECK TABLE ── */
+  .fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+
+  .fc-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+    background: var(--card);
+    display: flex; flex-direction: column; gap: .35rem;
+    transition: box-shadow .2s;
+  }
+  .fc-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .fc-card h3 { font-family: 'Syne', sans-serif; font-size: .95rem; font-weight: 700; }
+  .fc-focus { font-size: .8rem; color: var(--muted); }
+  .fc-card a {
+    font-size: .82rem; font-weight: 600; color: var(--blue-l);
+    text-decoration: none; margin-top: .2rem;
+  }
+  .fc-card a:hover { text-decoration: underline; }
+
+  .fc-br { border-top: 3px solid var(--green); }
+  .fc-int { border-top: 3px solid var(--blue); }
+
+  /* ── HABITS ── */
+  .habits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .habit {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    transition: box-shadow .2s;
+  }
+  .habit:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+
+  .habit-num {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    background: var(--ink);
+    color: #fff; border-radius: 10px;
+    display: grid; place-items: center;
+    font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 800;
+  }
+  .habit h4 { font-family: 'Syne', sans-serif; font-size: .92rem; font-weight: 700; margin-bottom: .2rem; }
+  .habit p { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── SOCIAL REPORT ── */
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .social-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    transition: box-shadow .2s;
+  }
+  .social-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .social-card h3 { font-family: 'Syne', sans-serif; font-size: .9rem; font-weight: 700; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+  .social-card p { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+  .social-card a { font-size: .8rem; color: var(--blue); text-decoration: none; display: inline-block; margin-top: .5rem; font-weight: 600; }
+  .social-card a:hover { text-decoration: underline; }
+
+  /* ── TYPES TABLE ── */
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .type-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    border-top: 3px solid var(--blue);
+  }
+  .type-card:nth-child(2) { border-top-color: var(--orange); }
+  .type-card:nth-child(3) { border-top-color: var(--red); }
+  .type-card:nth-child(4) { border-top-color: var(--cyan); }
+  .type-card:nth-child(5) { border-top-color: var(--green); }
+  .type-card h3 { font-family: 'Syne', sans-serif; font-size: .9rem; font-weight: 700; margin-bottom: .4rem; }
+  .type-card p { font-size: .85rem; color: var(--muted); }
+
+  /* ── GLOSSARY ── */
+  .glossary { display: flex; flex-direction: column; gap: .6rem; }
+  .glos-item {
+    display: grid; grid-template-columns: 160px 1fr;
+    gap: 1rem; align-items: baseline;
+    padding: .8rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: .9rem;
+  }
+  @media (max-width: 560px) { .glos-item { grid-template-columns: 1fr; } }
+  .glos-term { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--blue); }
+  .glos-def { color: var(--muted); }
+
+  /* ── LAW BOX ── */
+  .law-list { display: flex; flex-direction: column; gap: .8rem; }
+  .law-item {
+    background: #fff8f0;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid var(--orange);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    font-size: .9rem;
+  }
+  .law-item strong { color: var(--ink); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    background: linear-gradient(135deg, #0a0f1e, #0f2444);
+    border-radius: 20px;
+    padding: 3.5rem 2rem;
+    text-align: center;
+    margin: 4rem 0 0;
+    color: #fff;
+    position: relative; overflow: hidden;
+  }
+  .callout::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 100% at 50% 100%, rgba(26,86,219,.3) 0%, transparent 70%);
+  }
+  .callout h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800; margin-bottom: .8rem;
+    position: relative;
+  }
+  .callout p { color: #94a3b8; font-size: 1rem; max-width: 520px; margin: 0 auto; position: relative; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(248,250,255,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: .8rem 0;
+  }
+  .nav-inner {
+    max-width: 1020px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: var(--ink); }
+  .nav-links {
+    display: flex; gap: 1.4rem; list-style: none;
+    font-size: .82rem; font-weight: 500;
+  }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--blue); }
+  @media (max-width: 640px) { .nav-links { display: none; } }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: #475569; font-size: .82rem;
+    text-align: center; padding: 2rem 1.5rem;
+  }
+  footer a { color: #60a5fa; text-decoration: none; }
+
+  /* ── SECTION BG ALTERNATION ── */
+  .section.alt { background: #f1f5f9; }
+
+  /* ── CHIP TAG ── */
+  .tag {
+    display: inline-block;
+    background: rgba(26,86,219,.1);
+    color: var(--blue);
+    font-size: .72rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: .2rem .6rem; border-radius: 6px;
+    margin-right: .4rem; margin-bottom: .4rem;
+  }
+  .tag.red { background: rgba(239,68,68,.1); color: var(--red); }
+  .tag.green { background: rgba(16,185,129,.1); color: var(--green); }
+  .tag.orange { background: rgba(245,158,11,.1); color: var(--orange); }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <span class="nav-logo">🔍 Anti Fake News</span>
+    <ul class="nav-links">
+      <li><a href="#tipos">Tipos</a></li>
+      <li><a href="#sift">Método SIFT</a></li>
+      <li><a href="#ferramentas">Ferramentas</a></li>
+      <li><a href="#agencias">Agências</a></li>
+      <li><a href="#apps">Aplicativos</a></li>
+      <li><a href="#habitos">Hábitos</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div style="position:relative">
+    <div class="hero-badge">🛡️ Guia completo • Atualizado 2026</div>
+    <h1>Como Verificar<br><span>Fake News</span></h1>
+    <p class="hero-sub">Ferramentas gratuitas, estratégias práticas e hábitos para combater a desinformação na era digital.</p>
+    <div class="hero-pills">
+      <span class="pill">✅ Fact-checking</span>
+      <span class="pill">🖼️ Imagens & Vídeos</span>
+      <span class="pill">📱 Apps</span>
+      <span class="pill">🧠 Método SIFT</span>
+      <span class="pill">⚖️ Legislação</span>
+      <span class="pill">📣 Redes Sociais</span>
+    </div>
+    <a href="#tipos" style="display:inline-block;background:var(--blue);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;padding:.85rem 2rem;border-radius:100px;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='var(--blue)'">Começar a ler ↓</a>
+  </div>
+  <div class="scroll-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    scroll
+  </div>
+</header>
+
+<!-- TIPOS -->
+<section class="section" id="tipos">
+  <div class="container fade-up">
+    <div class="sec-label">Entenda o problema</div>
+    <h2 class="sec-title">O que são Fake News?</h2>
+    <p class="sec-desc">Informações falsas, distorcidas ou enganosas criadas para manipular a opinião pública. Existem diferentes tipos — cada um com características específicas.</p>
+    <div class="types-grid">
+      <div class="type-card">
+        <h3>Desinformação</h3>
+        <p>Conteúdo falso criado <strong>deliberadamente</strong> para enganar e manipular opiniões.</p>
+      </div>
+      <div class="type-card">
+        <h3>Informação Errada</h3>
+        <p>Conteúdo falso compartilhado <strong>sem intenção de enganar</strong> — mas que ainda causa dano.</p>
+      </div>
+      <div class="type-card">
+        <h3>Informação Maliciosa</h3>
+        <p>Informação <strong>verdadeira</strong> usada com contexto distorcido para causar dano a alguém.</p>
+      </div>
+      <div class="type-card">
+        <h3>Sátira / Paródia</h3>
+        <p>Conteúdo humorístico que é <strong>confundido com notícia real</strong> ao ser tirado de contexto.</p>
+      </div>
+      <div class="type-card">
+        <h3>Clickbait</h3>
+        <p>Títulos <strong>sensacionalistas</strong> que prometem algo e entregam conteúdo diferente ou exagerado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALERTAS -->
+<section class="section alt" id="alertas">
+  <div class="container fade-up">
+    <div class="sec-label">⚠️ Sinais de alerta</div>
+    <h2 class="sec-title">Desconfie quando...</h2>
+    <p class="sec-desc">Esses são os principais indicadores de que uma informação pode ser falsa ou enganosa.</p>
+    <div class="alert-grid">
+      <div class="alert-card">🔴 Título exageradamente chocante ou emocional</div>
+      <div class="alert-card">🔴 Não há data ou autor identificado</div>
+      <div class="alert-card">🔴 O site tem domínio estranho ou desconhecido</div>
+      <div class="alert-card">🔴 Imagens sem contexto ou visivelmente editadas</div>
+      <div class="alert-card">🔴 Erros frequentes de ortografia e gramática</div>
+      <div class="alert-card">🔴 Nenhum outro veículo cobre a mesma história</div>
+      <div class="alert-card">🔴 Fontes vagas: "segundo especialistas", "dizem que"</div>
+      <div class="alert-card">🔴 Pedido urgente para compartilhar imediatamente</div>
+      <div class="alert-card">🔴 Dados sem link para a pesquisa original</div>
+      <div class="alert-card">🔴 Conteúdo apela exclusivamente ao ódio ou medo</div>
+    </div>
+  </div>
+</section>
+
+<!-- SIFT -->
+<section class="section" id="sift">
+  <div class="container fade-up">
+    <div class="sec-label">Estratégia</div>
+    <h2 class="sec-title">Método SIFT</h2>
+    <p class="sec-desc">Uma das metodologias de checagem mais eficazes, desenvolvida por educadores de mídia. Aplique em qualquer informação suspeita.</p>
+    <div class="sift-grid">
+      <div class="sift-card" data-letter="S">
+        <div class="sift-letter">S</div>
+        <div class="sift-word">Stop — Pare</div>
+        <p>Antes de compartilhar, respire. Pergunte: estou sendo manipulado pela emoção? A informação me parece estranhamente certa?</p>
+      </div>
+      <div class="sift-card" data-letter="I">
+        <div class="sift-letter">I</div>
+        <div class="sift-word">Investigate — Investigue</div>
+        <p>Pesquise a fonte. Quem publicou? Qual é a reputação do veículo? Busque o nome do site + "confiável" ou "fake".</p>
+      </div>
+      <div class="sift-card" data-letter="F">
+        <div class="sift-letter">F</div>
+        <div class="sift-word">Find — Encontre</div>
+        <p>Encontre cobertura melhor em outros veículos reconhecidos. Uma notícia real geralmente é coberta por vários jornais.</p>
+      </div>
+      <div class="sift-card" data-letter="T">
+        <div class="sift-letter">T</div>
+        <div class="sift-word">Trace — Rastreie</div>
+        <p>Rastreie as afirmações até a fonte original. Encontre de onde os dados, imagens ou declarações vieram realmente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<section class="section alt" id="ferramentas">
+  <div class="container fade-up">
+    <div class="sec-label">Recursos gratuitos</div>
+    <h2 class="sec-title">Ferramentas Online</h2>
+    <p class="sec-desc">Sites e extensões gratuitas para verificar imagens, vídeos, perfis e informações suspeitas.</p>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div><div class="tool-name">🖼️ TinEye</div><span class="tag">Imagens</span></div>
+        <div class="tool-desc">Pesquisa reversa de imagens. Descubra a origem e contexto original de fotos suspeitas.</div>
+        <a class="tool-link" href="https://tineye.com" target="_blank" rel="noopener">tineye.com ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🔍 Google Imagens</div><span class="tag">Imagens</span></div>
+        <div class="tool-desc">Arraste ou cole imagem para verificar onde e quando foi publicada pela primeira vez.</div>
+        <a class="tool-link" href="https://images.google.com" target="_blank" rel="noopener">images.google.com ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">📹 InVID / WeVerify</div><span class="tag">Vídeos</span></div>
+        <div class="tool-desc">Extensão para verificar vídeos do YouTube, Facebook, Twitter e Telegram.</div>
+        <a class="tool-link" href="https://www.invid-project.eu" target="_blank" rel="noopener">invid-project.eu ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">✅ Google Fact Check</div><span class="tag">Checagem</span></div>
+        <div class="tool-desc">Busca fact-checks já realizados por agências verificadoras sobre qualquer tema.</div>
+        <a class="tool-link" href="https://toolbox.google.com/factcheck/explorer" target="_blank" rel="noopener">toolbox.google.com ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🤖 Botometer</div><span class="tag">Bots</span></div>
+        <div class="tool-desc">Verifica se um perfil do Twitter é humano ou bot automatizado que espalha desinformação.</div>
+        <a class="tool-link" href="https://botometer.osome.iu.edu" target="_blank" rel="noopener">botometer.osome.iu.edu ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🕰️ Wayback Machine</div><span class="tag">Histórico</span></div>
+        <div class="tool-desc">Acesse versões antigas de páginas web. Verifique se um site mudou de nome ou conteúdo.</div>
+        <a class="tool-link" href="https://web.archive.org" target="_blank" rel="noopener">web.archive.org ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">📰 FotoForensics</div><span class="tag">Imagens</span></div>
+        <div class="tool-desc">Detecta edições e manipulações em imagens digitais com análise de metadados.</div>
+        <a class="tool-link" href="https://fotoforensics.com" target="_blank" rel="noopener">fotoforensics.com ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🌐 AllSides</div><span class="tag">Viés</span></div>
+        <div class="tool-desc">Analisa o viés político de veículos de comunicação e apresenta múltiplas perspectivas.</div>
+        <a class="tool-link" href="https://allsides.com" target="_blank" rel="noopener">allsides.com ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGÊNCIAS -->
+<section class="section" id="agencias">
+  <div class="container fade-up">
+    <div class="sec-label">Jornalismo especializado</div>
+    <h2 class="sec-title">Agências de Fact-Checking</h2>
+    <p class="sec-desc">Organizações dedicadas a verificar a veracidade de declarações, notícias e informações virais. Consulte sempre antes de compartilhar.</p>
+
+    <h3 style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--green);">🇧🇷 Brasil</h3>
+    <div class="fc-grid" style="margin-bottom:2rem">
+      <div class="fc-card fc-br">
+        <h3>Agência Lupa</h3>
+        <div class="fc-focus">Política e saúde — pioneira no Brasil</div>
+        <a href="https://lupa.uol.com.br" target="_blank" rel="noopener">lupa.uol.com.br ↗</a>
+      </div>
+      <div class="fc-card fc-br">
+        <h3>Aos Fatos</h3>
+        <div class="fc-focus">Geral e política — rigor jornalístico</div>
+        <a href="https://aosfatos.org" target="_blank" rel="noopener">aosfatos.org ↗</a>
+      </div>
+      <div class="fc-card fc-br">
+        <h3>E-Farsas</h3>
+        <div class="fc-focus">Correntes e boatos do WhatsApp</div>
+        <a href="https://e-farsas.com" target="_blank" rel="noopener">e-farsas.com ↗</a>
+      </div>
+      <div class="fc-card fc-br">
+        <h3>Fato ou Fake (G1)</h3>
+        <div class="fc-focus">Globo/G1 — amplo alcance</div>
+        <a href="https://g1.globo.com/fato-ou-fake" target="_blank" rel="noopener">g1.globo.com/fato-ou-fake ↗</a>
+      </div>
+      <div class="fc-card fc-br">
+        <h3>Projeto Comprova</h3>
+        <div class="fc-focus">Coletivo de 40+ veículos</div>
+        <a href="https://projetocomprova.com.br" target="_blank" rel="noopener">projetocomprova.com.br ↗</a>
+      </div>
+      <div class="fc-card fc-br">
+        <h3>Saúde sem Fake News</h3>
+        <div class="fc-focus">Ministério da Saúde</div>
+        <a href="https://saude.gov.br/fakenews" target="_blank" rel="noopener">saude.gov.br/fakenews ↗</a>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--blue);">🌍 Internacional</h3>
+    <div class="fc-grid">
+      <div class="fc-card fc-int">
+        <h3>Snopes</h3>
+        <div class="fc-focus">EUA — pioneiro mundial desde 1994</div>
+        <a href="https://snopes.com" target="_blank" rel="noopener">snopes.com ↗</a>
+      </div>
+      <div class="fc-card fc-int">
+        <h3>PolitiFact</h3>
+        <div class="fc-focus">EUA — política americana</div>
+        <a href="https://politifact.com" target="_blank" rel="noopener">politifact.com ↗</a>
+      </div>
+      <div class="fc-card fc-int">
+        <h3>FactCheck.org</h3>
+        <div class="fc-focus">EUA — Universidade da Pensilvânia</div>
+        <a href="https://factcheck.org" target="_blank" rel="noopener">factcheck.org ↗</a>
+      </div>
+      <div class="fc-card fc-int">
+        <h3>Full Fact</h3>
+        <div class="fc-focus">Reino Unido — independente</div>
+        <a href="https://fullfact.org" target="_blank" rel="noopener">fullfact.org ↗</a>
+      </div>
+      <div class="fc-card fc-int">
+        <h3>AFP Fact Check</h3>
+        <div class="fc-focus">Internacional — múltiplos idiomas</div>
+        <a href="https://factcheck.afp.com" target="_blank" rel="noopener">factcheck.afp.com ↗</a>
+      </div>
+      <div class="fc-card fc-int">
+        <h3>Reuters Fact Check</h3>
+        <div class="fc-focus">Internacional — agência global</div>
+        <a href="https://reuters.com/fact-check" target="_blank" rel="noopener">reuters.com/fact-check ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPS -->
+<section class="section alt" id="apps">
+  <div class="container fade-up">
+    <div class="sec-label">Mobile & extensões</div>
+    <h2 class="sec-title">Aplicativos</h2>
+    <p class="sec-desc">Ferramentas para instalar no celular ou navegador e facilitar a verificação no dia a dia.</p>
+    <div class="apps-grid">
+      <div class="app-card">
+        <div class="app-icon" style="background:#dbeafe">📰</div>
+        <h3>NewsGuard</h3>
+        <div class="app-platform">iOS, Android, Chrome, Firefox, Edge</div>
+        <p>Avalia a credibilidade de sites de notícias com notas e relatórios detalhados de transparência editorial.</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon" style="background:#dcfce7">✅</div>
+        <h3>Fake News Detector</h3>
+        <div class="app-platform">Extensão Chrome / Firefox</div>
+        <p>Classifica automaticamente links de notícias como: fake, clickbait, parcial ou verificado em tempo real.</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon" style="background:#fef3c7">💬</div>
+        <h3>WhatsApp Verificação</h3>
+        <div class="app-platform">WhatsApp — encaminhe para checar</div>
+        <p>Encaminhe mensagens suspeitas para <strong>+55 21 97070-9750</strong> para verificação pelas agências parceiras.</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon" style="background:#ede9fe">🤖</div>
+        <h3>Botometer Lite</h3>
+        <div class="app-platform">Web / API</div>
+        <p>Detecta bots em redes sociais. Identifica contas automatizadas que amplificam fake news artificialmente.</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon" style="background:#fce7f3">🔎</div>
+        <h3>Google Search (About)</h3>
+        <div class="app-platform">iOS e Android</div>
+        <p>Ative "Sobre este resultado" ao pesquisar para ver contexto, história e confiabilidade da fonte automaticamente.</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon" style="background:#d1fae5">🇧🇷</div>
+        <h3>Eu Fiscalizo</h3>
+        <div class="app-platform">iOS e Android</div>
+        <p>Ferramenta brasileira para checar informações sobre políticas públicas e serviços governamentais.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HÁBITOS -->
+<section class="section" id="habitos">
+  <div class="container fade-up">
+    <div class="sec-label">Comportamento digital</div>
+    <h2 class="sec-title">10 Hábitos para Combater Fake News</h2>
+    <p class="sec-desc">Atitudes simples que fazem grande diferença no combate à desinformação cotidiana.</p>
+    <div class="habits-grid">
+      <div class="habit">
+        <div class="habit-num">1</div>
+        <div>
+          <h4>Desconfie do excesso de emoção</h4>
+          <p>Notícias que provocam raiva intensa geralmente querem manipular sua reação.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">2</div>
+        <div>
+          <h4>Leia além do título</h4>
+          <p>Muitos compartilham sem ler o conteúdo completo — o título pode ser enganoso.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">3</div>
+        <div>
+          <h4>Verifique a data</h4>
+          <p>Notícias antigas circulam como atuais, mudando completamente o contexto.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">4</div>
+        <div>
+          <h4>Pesquise a fonte</h4>
+          <p>Verifique quem são os editores do site e há quanto tempo ele existe.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">5</div>
+        <div>
+          <h4>Confira em múltiplas fontes</h4>
+          <p>Se apenas um site publicou, é sinal de alerta. Notícias reais têm cobertura múltipla.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">6</div>
+        <div>
+          <h4>Cuidado com grupos de WhatsApp</h4>
+          <p>Grupos são ambientes propícios para desinformação sem qualquer verificação.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">7</div>
+        <div>
+          <h4>Na dúvida, não repasse</h4>
+          <p>O silêncio não prejudica ninguém. A desinformação espalhada, sim.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">8</div>
+        <div>
+          <h4>Corrija erros passados</h4>
+          <p>Se compartilhou algo falso, corrija publicamente. É um ato de responsabilidade.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">9</div>
+        <div>
+          <h4>Ensine outros a verificar</h4>
+          <p>Compartilhe ferramentas de checagem com familiares mais vulneráveis à desinformação.</p>
+        </div>
+      </div>
+      <div class="habit">
+        <div class="habit-num">10</div>
+        <div>
+          <h4>Reporte conteúdo falso</h4>
+          <p>Use os mecanismos de denúncia das plataformas sociais para remover desinformação.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REDES SOCIAIS -->
+<section class="section alt" id="redes">
+  <div class="container fade-up">
+    <div class="sec-label">Denúncia</div>
+    <h2 class="sec-title">Como Denunciar nas Redes Sociais</h2>
+    <p class="sec-desc">Cada plataforma tem seu caminho para reportar conteúdo falso. Veja como fazer em cada uma.</p>
+    <div class="social-grid">
+      <div class="social-card">
+        <h3>💬 WhatsApp</h3>
+        <p>Toque e segure a mensagem → <strong>Denunciar</strong></p>
+        <a href="https://faq.whatsapp.com" target="_blank" rel="noopener">faq.whatsapp.com ↗</a>
+      </div>
+      <div class="social-card">
+        <h3>📘 Facebook</h3>
+        <p>Menu "..." da publicação → <strong>Encontrar suporte → Informação falsa</strong></p>
+        <a href="https://facebook.com/help" target="_blank" rel="noopener">facebook.com/help ↗</a>
+      </div>
+      <div class="social-card">
+        <h3>📷 Instagram</h3>
+        <p>"..." na publicação → <strong>Denunciar → Informação falsa</strong></p>
+        <a href="https://help.instagram.com" target="_blank" rel="noopener">help.instagram.com ↗</a>
+      </div>
+      <div class="social-card">
+        <h3>🐦 Twitter / X</h3>
+        <p>"..." no tweet → <strong>Denunciar → Enganoso</strong></p>
+        <a href="https://help.twitter.com" target="_blank" rel="noopener">help.twitter.com ↗</a>
+      </div>
+      <div class="social-card">
+        <h3>▶️ YouTube</h3>
+        <p>"..." no vídeo → <strong>Denunciar → Informações enganosas</strong></p>
+        <a href="https://support.google.com/youtube" target="_blank" rel="noopener">support.google.com/youtube ↗</a>
+      </div>
+      <div class="social-card">
+        <h3>🎵 TikTok</h3>
+        <p>Segure o vídeo → <strong>Denunciar → Desinformação</strong></p>
+        <a href="https://support.tiktok.com" target="_blank" rel="noopener">support.tiktok.com ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAÚDE -->
+<section class="section" id="saude">
+  <div class="container fade-up">
+    <div class="sec-label">Fontes confiáveis</div>
+    <h2 class="sec-title">Saúde & Ciência</h2>
+    <p class="sec-desc">Fake news de saúde podem levar a decisões médicas perigosas. Sempre consulte fontes oficiais e acadêmicas.</p>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div><div class="tool-name">🏥 Ministério da Saúde</div><span class="tag green">Oficial</span></div>
+        <div class="tool-desc">Informações e notas oficiais do governo brasileiro sobre saúde pública.</div>
+        <a class="tool-link" href="https://saude.gov.br" target="_blank" rel="noopener">saude.gov.br ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🔬 FIOCRUZ</div><span class="tag green">Pesquisa</span></div>
+        <div class="tool-desc">Fundação de pesquisa em saúde mais importante da América Latina.</div>
+        <a class="tool-link" href="https://portal.fiocruz.br" target="_blank" rel="noopener">portal.fiocruz.br ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">🌍 OMS / WHO</div><span class="tag green">Global</span></div>
+        <div class="tool-desc">Organização Mundial da Saúde — referência máxima global em saúde pública.</div>
+        <a class="tool-link" href="https://who.int/pt" target="_blank" rel="noopener">who.int/pt ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">📚 PubMed</div><span class="tag">Científico</span></div>
+        <div class="tool-desc">Base de dados com milhões de artigos científicos revisados por pares.</div>
+        <a class="tool-link" href="https://pubmed.ncbi.nlm.nih.gov" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov ↗</a>
+      </div>
+      <div class="tool-row">
+        <div><div class="tool-name">📖 SciELO</div><span class="tag">Científico</span></div>
+        <div class="tool-desc">Biblioteca científica eletrônica brasileira e latino-americana em acesso aberto.</div>
+        <a class="tool-link" href="https://scielo.org" target="_blank" rel="noopener">scielo.org ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEGISLAÇÃO -->
+<section class="section alt" id="lei">
+  <div class="container fade-up">
+    <div class="sec-label">⚖️ Consequências legais</div>
+    <h2 class="sec-title">Legislação no Brasil</h2>
+    <p class="sec-desc">Compartilhar informações falsas pode ter consequências legais sérias no Brasil.</p>
+    <div class="law-list">
+      <div class="law-item"><strong>Marco Civil da Internet (Lei 12.965/2014):</strong> Estabelece princípios, garantias, direitos e deveres para o uso da internet no Brasil.</div>
+      <div class="law-item"><strong>Código Eleitoral:</strong> Desinformação eleitoral pode configurar crime com pena de até 5 anos de reclusão.</div>
+      <div class="law-item"><strong>Código Civil:</strong> Quem divulga informação falsa pode ser responsabilizado por danos morais e materiais.</div>
+      <div class="law-item"><strong>Código Penal — Art. 139 (Difamação) e Art. 138 (Calúnia):</strong> Divulgar fatos falsos que prejudiquem a honra de alguém pode configurar crime.</div>
+      <div class="law-item"><strong>Lei de Segurança Nacional (Lei 7.170/1983):</strong> Pode ser aplicada em casos de fake news que visem desestabilizar o Estado Democrático.</div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSÁRIO -->
+<section class="section" id="glossario">
+  <div class="container fade-up">
+    <div class="sec-label">Vocabulário</div>
+    <h2 class="sec-title">Glossário Essencial</h2>
+    <p class="sec-desc">Termos importantes para entender o universo da desinformação digital.</p>
+    <div class="glossary">
+      <div class="glos-item"><span class="glos-term">Desinformação</span><span class="glos-def">Informação falsa criada e disseminada intencionalmente para enganar.</span></div>
+      <div class="glos-item"><span class="glos-term">Bot</span><span class="glos-def">Conta automatizada em redes sociais usada para amplificar conteúdo massivamente.</span></div>
+      <div class="glos-item"><span class="glos-term">Deep Fake</span><span class="glos-def">Vídeo ou áudio manipulado por IA para colocar palavras na boca de pessoas reais.</span></div>
+      <div class="glos-item"><span class="glos-term">Filter Bubble</span><span class="glos-def">Algoritmo que mostra apenas conteúdo que confirma crenças já existentes do usuário.</span></div>
+      <div class="glos-item"><span class="glos-term">Echo Chamber</span><span class="glos-def">Ambiente onde as pessoas só interagem com quem pensa igual, reforçando crenças.</span></div>
+      <div class="glos-item"><span class="glos-term">Fact-checking</span><span class="glos-def">Processo jornalístico de verificar a veracidade de declarações e informações públicas.</span></div>
+      <div class="glos-item"><span class="glos-term">Prebunking</span><span class="glos-def">Técnica de vacinação cognitiva: expor e explicar fake news antes que ela se espalhe.</span></div>
+      <div class="glos-item"><span class="glos-term">Astroturfing</span><span class="glos-def">Simular um movimento popular espontâneo de forma orquestrada e artificial.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CALLOUT FINAL -->
+<div class="container">
+  <div class="callout fade-up">
+    <h2>🌟 A melhor arma contra a desinformação é a informação verificada.</h2>
+    <p>Antes de compartilhar qualquer conteúdo, pare, verifique e pense no impacto que aquela informação pode causar. Você faz parte da solução.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="margin-top:4rem">
+  <p>Guia elaborado com fins educativos — 2026 · Compartilhe livremente</p>
+</footer>
+
+<script>
+  // Fade-up on scroll
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
